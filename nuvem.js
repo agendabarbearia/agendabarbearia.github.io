@@ -9,19 +9,25 @@ export async function base(){if(B)return B;const[a,u,f]=await Promise.all(['app'
 const ERR={'auth/invalid-credential':'E-mail ou senha incorretos.','auth/wrong-password':'E-mail ou senha incorretos.','auth/user-not-found':'E-mail ou senha incorretos.','auth/invalid-email':'Confira o e-mail.','auth/too-many-requests':'Muitas tentativas. Espere alguns minutos.','auth/network-request-failed':'Sem internet. Tente de novo.','auth/popup-blocked':'O navegador bloqueou a janela do Google. Libere pop-ups ou use e-mail e senha.','auth/popup-closed-by-user':'A janela do Google foi fechada antes de terminar.','permission-denied':'Este e-mail não tem acesso a esta barbearia.','unavailable':'Sem internet. Tente de novo.'};
 export const erro=e=>ERR[e?.code]||(e?.code?'Não deu certo ('+e.code+'). Tente de novo.':e?.message||'Não deu certo. Tente de novo.');
 export const google=async()=>{const{u,au}=await base();await u.signInWithPopup(au,new u.GoogleAuthProvider())};
+/* tudo que vem do banco é tratado como suspeito antes de ir para a tela */
+const tx=(v,n=200)=>typeof v==='string'?v.slice(0,n):'',nu=v=>Number.isFinite(+v)?+v:0,li0=v=>Array.isArray(v)?v:[],idl=v=>String(v??'').replace(/[^\w-]/g,'').slice(0,40);
+export function limpa(L){return{...L,nome:tx(L.nome,60),frase:tx(L.frase),ender:tx(L.ender),insta:tx(L.insta,60),maps:tx(L.maps,600),zap:tx(L.zap,20).replace(/\D/g,''),logo:tx(L.logo,80),capa:tx(L.capa,80),casa:tx(L.casa,80),
+ hor:Object.fromEntries([0,1,2,3,4,5,6].map(d=>[d,li0(L.hor?.[d]).map(nu)])),fid:{on:!!L.fid?.on,meta:Math.min(50,Math.max(1,nu(L.fid?.meta)||10)),pre:tx(L.fid?.pre,80)},
+ serv:li0(L.serv).slice(0,40).map(s=>({...s,id:idl(s?.id),n:tx(s?.n,60),t:tx(s?.t,300),p:nu(s?.p),d:nu(s?.d)||30,f:li0(s?.f).map(x=>tx(x,80))})),
+ barb:li0(L.barb).slice(0,30).map(b=>({...b,id:idl(b?.id),n:tx(b?.n,40),e:tx(b?.e,120),f:tx(b?.f,80),folga:li0(b?.folga)}))}}
 export async function abrir(slug){
  const{u,f,au,db}=await base(),R=(...p)=>f.doc(db,'lojas',slug,...p),C=c=>f.collection(db,'lojas',slug,c);
- const s0=await f.getDoc(f.doc(db,'lojas',slug));if(!s0.exists())return null;const L=s0.data();
+ const s0=await f.getDoc(f.doc(db,'lojas',slug));if(!s0.exists())return null;const L=limpa(s0.data());
  const OC={},tm={},FT={};
  const anon=async()=>{if(!au.currentUser)await u.signInAnonymously(au);return au.currentUser.uid};
  const li=s=>s.docs.map(d=>({...d.data(),id:d.id}));
  const reserva=(t,a,snap,id)=>{const s={...(snap.exists()?snap.data().s:{})};if(a.sl.some(x=>s[x]))throw Error('ocupado');a.sl.forEach(x=>s[x]=1);t.set(R('dias',a.k),{s,u:id})};
  const solta=async(a,fim)=>f.runTransaction(db,async t=>{const d=await t.get(R('dias',a.k)),s={...(d.exists()?d.data().s:{})};a.sl.forEach(x=>delete s[x]);fim(t);t.set(R('dias',a.k),{s,u:a.id})});
- const cria=async a=>{const id=novoId();await f.runTransaction(db,async t=>{const d=await t.get(R('dias',a.k));reserva(t,a,d,id);t.set(R('ags',id),{...a,ts:f.serverTimestamp()})});delete tm[a.k.slice(0,7)];return{...a,id}};
+ const cria=async(a,id=novoId())=>{await f.runTransaction(db,async t=>{const d=await t.get(R('dias',a.k));reserva(t,a,d,id);t.set(R('ags',id),{...a,ts:f.serverTimestamp()})});delete tm[a.k.slice(0,7)];return{...a,id}};
  const S={L,slug,sim:()=>false,agora(){const n=new Date();return{k:key(n),m:n.getHours()*60+n.getMinutes()}},
   async mes(ym){if(Date.now()-(tm[ym]||0)<20000)return;const q=await f.getDocs(f.query(C('dias'),f.where(f.documentId(),'>=',ym+'-01'),f.where(f.documentId(),'<=',ym+'-31')));for(const k in OC)if(k.startsWith(ym))delete OC[k];q.forEach(d=>OC[d.id]=new Set(Object.keys(d.data().s)));tm[ym]=Date.now()},
   ocup:k=>OC[k]||new Set(),
-  async marcar(a){const uid=await anon();try{return await cria({...a,uid,st:''})}catch(e){tm[a.k.slice(0,7)]=0;throw e.code==='permission-denied'?Error('ocupado'):e}},
+  async marcar(a){const uid=await anon(),dia=uid+'_'+Math.floor(Date.now()/864e5)+'_',us=new Set((await f.getDocs(f.query(C('ags'),f.where('uid','==',uid)))).docs.map(d=>d.id)),n=[0,1,2,3,4].find(i=>!us.has(dia+i));if(n==null)throw Error('Você já marcou 5 horários hoje. Para marcar mais, fale com a barbearia.');try{return await cria({...a,uid,st:''},dia+n)}catch(e){tm[a.k.slice(0,7)]=0;throw e.code==='permission-denied'?Error('ocupado'):e}},
   async meus(){if(!au.currentUser)return[];return li(await f.getDocs(f.query(C('ags'),f.where('uid','==',au.currentUser.uid)))).filter(a=>!a.bl)},
   async cancelar(a){await solta(a,t=>t.update(R('ags',a.id),{st:'cancelado'}));tm[a.k.slice(0,7)]=0},
   async cartao(n){if(!au.currentUser)return null;try{const d=await f.getDoc(R('clientes',n));return d.exists()?{...d.data(),fone:n}:null}catch(e){return null}},

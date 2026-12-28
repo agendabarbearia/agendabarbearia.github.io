@@ -2,7 +2,7 @@ import {$,esc,z,hm,key,dt,mais,ext,real,falta,zap,okz,num,slots,novoId,PLANOS,DI
 const parte=location.search.slice(1).split('&').map(x=>x.replace(/=$/,'').toLowerCase()).find(x=>/^[a-z0-9-]{2,40}$/.test(x));
 let S,L,ERRO=e=>e?.message||'Não deu certo. Tente de novo.';
 const sv=i=>L.serv.find(s=>s.id===i),br=i=>L.barb.find(b=>b.id===i)||{id:i,n:'Barbeiro',folga:[],e:''},P=()=>PLANOS[L.plano]||PLANOS.basico,d30=d=>Math.ceil(d/30)*30;
-const H=k=>L.hor[dt(k).getDay()]||[],wa=(f,t)=>'https://wa.me/'+(f&&!/^719000000\d\d$/.test(f)?'55'+f:'')+'?text='+encodeURIComponent(t);
+const H=k=>L.hor[dt(k).getDay()]||[],wa=(f,t)=>'https://wa.me/'+((f=String(f??'').replace(/\D/g,''))&&!/^719000000\d\d$/.test(f)?'55'+f:'')+'?text='+encodeURIComponent(t);
 const fone=f=>f.replace(/^(\d\d)(\d{4,5})(\d{4})$/,'($1) $2-$3');
 const lk='ag_'+(parte||'demo');let EU=null;try{EU=JSON.parse(localStorage.getItem(lk))}catch(e){}
 const guardaEu=v=>{EU=v;try{v?localStorage.setItem(lk,JSON.stringify(v)):localStorage.removeItem(lk)}catch(e){}};

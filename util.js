@@ -7,7 +7,11 @@ export const falta=m=>m<60?m+' min':(m/60|0)+'h'+(m%60?z(m%60):'');
 export const zap=t=>String(t).replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,''),okz=f=>/^\d{10,11}$/.test(f);
 export const num=t=>{t=String(t).trim().replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.');return t===''||isNaN(t)?NaN:+t};
 export const slots=(b,m,d)=>{const o=[];for(let i=m;i<m+d;i+=30)o.push(b+'_'+i);return o};
-export const novoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+/* conta que recebe: fixa aqui e também nas regras do banco */
+export const TAG='vinicash20';
+/* não deixa outro site abrir este dentro de uma moldura */
+if(self!==top){document.documentElement.style.display='none';try{top.location=location.href}catch(e){}throw Error('moldura')}
+export const novoId=()=>Date.now().toString(36)+[...crypto.getRandomValues(new Uint8Array(8))].map(x=>(x%36).toString(36)).join('');
 export const PLANOS={basico:{n:'Básico',b:2},pro:{n:'Pro',b:5,tudo:1},plus:{n:'Plus',b:30,tudo:1}};
 export const PR={basico:{v:39.9,e:147,d:30,per:'mês'},pro:{v:69.9,e:147,d:30,per:'mês'},plus:{v:699,e:0,d:365,per:'ano'}};
 export const slug=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/^barbearia\s+(?=\S)/,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
