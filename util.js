@@ -9,6 +9,9 @@ export const num=t=>{t=String(t).trim().replace(/\.(?=\d{3}(\D|$))/g,'').replace
 export const slots=(b,m,d)=>{const o=[];for(let i=m;i<m+d;i+=30)o.push(b+'_'+i);return o};
 export const novoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 export const PLANOS={basico:{n:'Básico',b:2},pro:{n:'Pro',b:5,tudo:1},plus:{n:'Plus',b:30,tudo:1}};
+export const PR={basico:{v:39.9,e:147,d:30,per:'mês'},pro:{v:69.9,e:147,d:30,per:'mês'},plus:{v:699,e:0,d:365,per:'ano'}};
+export const slug=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/^barbearia\s+(?=\S)/,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
+export const okSlug=s=>/^[a-z0-9][a-z0-9-]{1,39}$/.test(s)&&!['adm','planos','demo'].includes(s);
 export const DIAS=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 export const SERV0=()=>[
  {id:'degrade',n:'Degradê',p:45,d:60,f:['img:degrade'],t:'Laterais em degradê na máquina e topo na tesoura.'},
