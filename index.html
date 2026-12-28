@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site com agendamento para barbearia</title>
+<meta name="description" content="Agendamento online, painel na TV, caixa e cartão fidelidade para barbearias.">
+<meta property="og:title" content="Agende seu horário na barbearia"><meta property="og:description" content="Escolha o corte, o dia e a hora e veja qual barbeiro está livre."><meta property="og:type" content="website"><meta property="og:image" content="https://agendabarbearia.github.io/capa.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap"><link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+<div id="site" hidden>
+<a class="demo" id="demo" href="#painel" hidden>Modelo de demonstração. <b>Entrar como dono</b></a>
+<header class="top"><div class="in"><span class="logo" id="logo"></span><div style="display:flex;align-items:center;gap:6px"><button class="my" id="meus">Minha conta</button><a class="btn" href="#agendar">Agendar</a></div></div></header>
+<section class="hero"><span class="pic" id="capa"></span><div class="in"><h1 id="tit"></h1><p id="frase"></p><div class="acts"><a class="btn" href="#agendar">Agendar horário</a><a class="btn o" href="#cortes">Ver cortes e valores</a></div></div></section>
+<section class="sec" id="cortes"><div class="in"><div id="galeria"><h2>Cortes</h2><p class="mut">Toque na foto para ver o corte de perto.</p><div class="cuts" id="cuts"></div></div><div class="board"><h3>Tabela de valores</h3><div id="lista"></div></div><p class="mut" id="ilus" style="margin-top:20px;font-size:.92rem" hidden>Modelo de demonstração: nomes, valores e fotos são ilustrativos.</p></div></section>
+<section class="sec" id="agendar"><div class="in wiz"><h2>Agendar</h2><p class="mut">Primeiro o horário, depois quem está livre nele.</p><div class="res" id="res"></div><div id="passo" tabindex="-1" style="outline:0"></div></div></section>
+<section class="sec" id="fidelidade"><div class="in fid"><div><h2>Cartão fidelidade</h2><p class="mut" id="fidt"></p><button class="btn" data-conta>Ver meu cartão</button></div><div id="fidc"></div></div></section>
+<section class="sec"><div class="in casa"><span id="casa"></span><div><h2>A casa</h2><dl id="info"></dl><a class="btn" id="ir" target="_blank" rel="noopener" style="margin-top:22px" hidden>Como chegar</a></div></div></section>
+<footer><div class="in"><span class="mut" id="rod"></span><a href="#painel">Área do barbeiro</a></div></footer>
+</div>
+<main id="adm" hidden></main>
+<div id="aviso" class="aviso"><p class="mut">Abrindo…</p></div>
+<dialog id="dlg"></dialog>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
